@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>WakeUp.io</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-default">
+
+  <video id="videoBg" autoplay muted loop playsinline></video>
+  <div id="imageBg"></div>
+  <div class="darkOverlay"></div>
+  <div class="noise"></div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="WakeUp.io logo" />
+        <div>
+          <h1>WakeUp.io</h1>
+          <p>Premium Online Timer</p>
+        </div>
+      </div>
+
+      <div class="sideSection">
+        <h2>Quick Presets</h2>
+        <button onclick="setTimer(25, 0)">Pomodoro <span>25:00</span></button>
+        <button onclick="setTimer(5, 0)">Short Break <span>05:00</span></button>
+        <button onclick="setTimer(10, 0)">Focus Sprint <span>10:00</span></button>
+        <button onclick="setTimer(0, 10)">Test Alarm <span>00:10</span></button>
+      </div>
+
+      <div class="sideSection">
+        <h2>Custom Timer</h2>
+
+        <label>Minutes</label>
+        <div class="numberControl">
+          <button onclick="changeNumber('customMinutes', -1)">−</button>
+          <input id="customMinutes" type="number" min="0" value="0" />
+          <button onclick="changeNumber('customMinutes', 1)">+</button>
+        </div>
+
+        <label>Seconds</label>
+        <div class="numberControl">
+          <button onclick="changeNumber('customSeconds', -5)">−</button>
+          <input id="customSeconds" type="number" min="0" max="59" value="30" />
+          <button onclick="changeNumber('customSeconds', 5)">+</button>
+        </div>
+
+        <button class="primaryBtn" onclick="setCustomTimer()">Set Custom Timer</button>
+      </div>
+
+      <div class="sideSection">
+        <h2>Themes</h2>
+
+        <button onclick="setTheme('default')">
+          WakeUp Dark <span>Free</span>
+        </button>
+
+        <button class="locked" onclick="lockedTheme('neon')">
+          Neon Focus <span>🔒</span>
+        </button>
+
+        <button class="locked" onclick="lockedTheme('purple')">
+          Purple Studio <span>🔒</span>
+        </button>
+
+        <button class="locked" onclick="lockedTheme('ocean')">
+          Ocean Dev <span>🔒</span>
+        </button>
+
+        <button class="locked" onclick="lockedTheme('sunset')">
+          Sunset Gold <span>🔒</span>
+        </button>
+      </div>
+
+      <div class="sideSection">
+        <h2>Browser Hub</h2>
+        <button onclick="openSite('https://github.com')">GitHub <span>↗</span></button>
+        <button onclick="openSite('https://youtube.com')">YouTube <span>↗</span></button>
+        <button onclick="openSite('https://stackoverflow.com')">StackOverflow <span>↗</span></button>
+        <button onclick="openSite('https://notion.so')">Notion <span>↗</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topBar">
+        <div class="topBrand">
+          <img src="assets/logo.png" alt="WakeUp.io logo" />
+          <div>
+            <strong>WakeUp.io</strong>
+            <p>Focus timer, custom alarms, live backgrounds.</p>
+          </div>
+        </div>
+
+        <div class="creatorBadge">Created by Kruton</div>
+      </header>
+
+      <section class="hero">
+        <div class="timerPanel">
+          <div class="timerHeader">
+            <span id="statusText">Ready</span>
+            <span id="modeText">Countdown</span>
+          </div>
+
+          <div class="ringWrap">
+            <svg class="progressSvg" width="360" height="360">
+              <circle class="ringBack" cx="180" cy="180" r="150"></circle>
+              <circle id="progressRing" class="ringFront" cx="180" cy="180" r="150"></circle>
+            </svg>
+
+            <div class="timerCenter">
+              <div id="timeDisplay">25:00</div>
+              <p>Stay locked in.</p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="start" onclick="startTimer()">Start</button>
+            <button onclick="pauseTimer()">Pause</button>
+            <button onclick="resetTimer()">Reset</button>
+          </div>
+        </div>
+
+        <div class="statsPanel">
+          <div class="statCard">
+            <p>Current Session</p>
+            <h3 id="sessionLength">25:00</h3>
+          </div>
+
+          <div class="statCard">
+            <p>Alarm</p>
+            <h3 id="alarmStatus">Default</h3>
+          </div>
+
+          <div class="statCard">
+            <p>Theme</p>
+            <h3 id="themeStatus">WakeUp Dark</h3>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings">
+        <div class="card">
+          <h2>Alarm Sound</h2>
+
+          <label class="uploadBox" for="audioUpload">
+            <div class="uploadIcon">♪</div>
+            <strong>Upload MP3 Alarm</strong>
+            <span id="audioFileName">No file selected</span>
+          </label>
+
+          <input id="audioUpload" class="hiddenFile" type="file" accept="audio/mp3,audio/mpeg" />
+
+          <label>Volume</label>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
+
+          <button onclick="testSound()">Test Sound</button>
+        </div>
+
+        <div class="card">
+          <h2>Background Studio</h2>
+
+          <label class="uploadBox" for="imageUpload">
+            <div class="uploadIcon">🖼</div>
+            <strong>Upload Image Wallpaper</strong>
+            <span id="imageFileName">No image selected</span>
+          </label>
+
+          <input id="imageUpload" class="hiddenFile" type="file" accept="image/*" />
+
+          <label class="uploadBox" for="videoUpload">
+            <div class="uploadIcon">▶</div>
+            <strong>Upload MP4 Live Wallpaper</strong>
+            <span id="videoFileName">No video selected</span>
+          </label>
+
+          <input id="videoUpload" class="hiddenFile" type="file" accept="video/mp4" />
+
+          <button onclick="clearBackground()">Clear Background</button>
+        </div>
+
+        <div class="card aboutCard">
+          <h2>About WakeUp.io</h2>
+
+          <div class="aboutLogo">
+            <img src="assets/logo.png" alt="WakeUp.io logo" />
+          </div>
+
+          <p>
+            My name is <strong>Kruton</strong>, and I decided to make WakeUp.io because I didn’t want a boring basic timer.
+            I wanted something that feels premium, customizable, clean, and actually fun to use while focusing.
+          </p>
+
+          <p>
+            WakeUp.io is built for people who want their workspace to feel personal — custom alarms, live wallpapers,
+            themes, quick links, and a developer-inspired design.
+          </p>
+
+          <div class="aboutTag">Made for focus. Built with style.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">
+    <div class="toastTop">
+      <strong id="toastTitle">WakeUp.io</strong>
+      <button onclick="hideToast()">×</button>
+    </div>
+
+    <p id="toastMessage">Message here</p>
+
+    <div class="toastBar">
+      <div id="toastProgress"></div>
+    </div>
+  </div>
+
+  <div id="premiumModal" class="modalOverlay">
+    <div class="premiumModal">
+      <button class="closeModal" onclick="closePremiumMenu()">×</button>
+
+      <div class="modalLogoBox">
+        <img src="assets/logo.png" alt="WakeUp.io logo" />
+      </div>
+
+      <h2>Unlock WakeUp.io Premium</h2>
+      <p>
+        Get premium themes, animated style packs, custom color systems,
+        and future cloud saving.
+      </p>
+
+      <div class="priceBox">
+        <span>WakeUp Pro</span>
+        <h3>$4.99/month</h3>
+        <p>Cancel anytime</p>
+      </div>
+
+      <ul class="premiumList">
+        <li>✔ Premium themes</li>
+        <li>✔ Custom color packs</li>
+        <li>✔ Animated MP4 theme presets</li>
+        <li>✔ Future cloud syncing</li>
+      </ul>
+
+      <button class="stripeBtn" onclick="fakeStripeCheckout()">
+        Continue with Stripe
+      </button>
+
+      <button class="demoUnlockBtn" onclick="demoUnlockPremium()">
+        Demo Unlock Premium
+      </button>
+    </div>
+  </div>
+
+  <div id="alarmOverlay" class="alarmOverlay">
+    <div class="alarmModal">
+      <img src="assets/logo.png" alt="WakeUp.io logo" />
+      <h2>Timer Finished</h2>
+      <p>Your WakeUp.io timer is done.</p>
+
+      <button onclick="hideAlarmOverlay()">Dismiss</button>
+    </div>
+  </div>
+
+  <audio id="alarmAudio"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
